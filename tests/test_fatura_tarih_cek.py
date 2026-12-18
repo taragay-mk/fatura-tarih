@@ -91,6 +91,19 @@ def test_istanbul_vs_utc_boundary() -> None:
     assert rec_utc.is_late is False
     assert rec_utc.durum_notu == NOTE_ON_TIME
 
+    # Timezone-naive local integrator SigningTime should stay on 2026-11-08 in TR_TZ
+    naive_xml = _make_ubl_invoice(
+        invoice_id="TR2026000000011",
+        issue_date="2026-11-01",
+        issue_time="09:00:00",
+        signing_time="2026-11-08T23:30:00",
+    )
+    rec_naive = parse_invoice_date_record(naive_xml, yon="giden", use_utc=False)
+    assert rec_naive is not None
+    assert rec_naive.fiili_tarih_str == "2026-11-08 23:30:00"
+    assert rec_naive.fark_gun == 7
+    assert rec_naive.is_late is False
+
 
 def test_gelen_late_note_and_missing_signing_time() -> None:
     late_xml = _make_ubl_invoice(

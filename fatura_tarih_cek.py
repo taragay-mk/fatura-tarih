@@ -129,10 +129,9 @@ def parse_signing_datetime(signing_time: str, use_utc: bool = False) -> dt.datet
     except ValueError:
         return None
 
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=dt.UTC)
-
     target_tz = dt.UTC if use_utc else TR_TZ
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=target_tz)
     return parsed.astimezone(target_tz)
 
 
