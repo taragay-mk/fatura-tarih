@@ -4,7 +4,6 @@
 # dependencies = [
 #     "openpyxl>=3.1.2",
 #     "rich>=13.7.0",
-#     "tqdm>=4.66.0",
 # ]
 # ///
 """UBL-TR fatura XML/ZIP arşivlerinden IssueDate/IssueTime ve xades:SigningTime çıkarıp
@@ -30,8 +29,8 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from rich.console import Console
 from rich.panel import Panel
+from rich.progress import track
 from rich.table import Table
-from tqdm import tqdm
 
 try:
     TR_TZ: dt.tzinfo = ZoneInfo("Europe/Istanbul")
@@ -279,7 +278,7 @@ def scan_inputs(
     records: list[DateAuditRecord] = []
     skipped_non_invoice = 0
 
-    iterator = tqdm(sources, desc="XML taranıyor", unit="dosya", disable=not show_progress)
+    iterator = track(sources, description="XML taranıyor", disable=not show_progress)
     for label, xml_bytes in iterator:
         try:
             rec = parse_invoice_date_record(xml_bytes, yon=yon, use_utc=use_utc, kaynak=label)
